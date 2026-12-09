@@ -294,9 +294,12 @@
       trigger: (ev, t) => pitch(scaleMidi(ROOT + 24, ev.deg), t, SPS * 2, { type: "triangle", gain: 0.1, send: 0.45 }) },
   ];
 
-  const EMERGE_GAP = 2600;
+  const EMERGE_GAP = 2600 * 7;
   const SPEED = 0.00006;
-  const characters = CAST.map((c, i) => {
+  const POOL = 28;
+  const characters = [];
+  for (let i = 0; i < POOL; i++) {
+    const c = CAST[i % CAST.length];
     const el = document.createElement("img");
     el.className = "character";
     el.src = ART + c.file;
@@ -304,19 +307,30 @@
     el.alt = "";
     el.style.visibility = "hidden";
     stage.appendChild(el);
-    const ch = {
-      el,
-      state: "waiting",
-      pos: 0,
-      bobOff: Math.random() * Math.PI * 2,
-      poofStart: 0,
-      spinStart: -1e9,
-      voice: null,
-    };
+    const ch = { el, state: "waiting", pos: 0, bobOff: Math.random() * Math.PI * 2, poofStart: 0, spinStart: -1e9 };
     el.addEventListener("click", () => { ch.spinStart = performance.now(); });
-    return ch;
-  });
+    characters.push(ch);
+  }
   let nextEmerge = performance.now() + 400;
+
+  function releaseOne() {
+    const w = characters.find((c) => c.state === "waiting");
+    if (!w) return false;
+    w.state = "marching";
+    w.pos = 0;
+    const [nx, ny] = atArc(0);
+    place(w.el, nx, ny, sizeAt(ny) * 0.8, 0, Math.round(ny * 1000), 0);
+    w.el.style.visibility = "visible";
+    return true;
+  }
+
+  const caveBtn = document.createElement("div");
+  const cavePt = atArc(0);
+  caveBtn.style.cssText = "position:absolute;width:13%;height:15%;transform:translate(-50%,-50%);border-radius:50%;cursor:pointer;pointer-events:auto";
+  caveBtn.style.left = cavePt[0] * 100 + "%";
+  caveBtn.style.top = cavePt[1] * 100 + "%";
+  stage.appendChild(caveBtn);
+  caveBtn.addEventListener("click", releaseOne);
 
   const logoEl = document.getElementById("logo");
   const worldEl = document.getElementById("world");
@@ -390,15 +404,7 @@
     }
 
     if (now >= nextEmerge) {
-      const w = characters.find((c) => c.state === "waiting");
-      if (w) {
-        w.state = "marching";
-        w.pos = 0;
-        w.el.style.visibility = "visible";
-        nextEmerge = now + EMERGE_GAP;
-      } else {
-        nextEmerge = now + 200;
-      }
+      nextEmerge = now + (releaseOne() ? EMERGE_GAP : 400);
     }
 
     for (const ch of characters) {
