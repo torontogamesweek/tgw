@@ -1,0 +1,89 @@
+html { overflow-x: hidden; }
+body { height: auto; width: 100%; overflow: visible; }
+
+.world {
+  position: relative;
+  width: 100vw;
+  z-index: 0;
+  pointer-events: none;
+}
+.world-art {
+  display: block;
+  width: 100vw;
+  height: auto;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.parade-stage { position: absolute; inset: 0; pointer-events: none; }
+
+.character {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: auto;
+  cursor: pointer;
+  -webkit-user-drag: none;
+  filter: drop-shadow(0 5px 7px rgba(0, 0, 0, 0.22));
+}
+
+header {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 16px 24px;
+  background: transparent;
+  z-index: 1;
+  user-select: none;
+}
+#logo-wrapper { width: auto; margin: 5rem 0 0 0; padding: 0; }
+#logo { width: auto; height: clamp(84px, 13vw, 150px); display: block; }
+
+header nav#primary-navigation {
+  position: absolute;
+  right: 24px;
+  top: 20px;
+  width: auto;
+  background: none;
+  margin: 0;
+  padding: 0;
+}
+header nav#primary-navigation ul { display: flex; gap: 1.5rem; margin: 0; padding: 0; background: transparent; }
+header nav#primary-navigation li { margin: 0; padding: 0; background: transparent; }
+header nav#primary-navigation a { color: #2550e0; text-decoration: none; }
+header nav#primary-navigation li:nth-child(1) a { color: #2550e0; }
+header nav#primary-navigation li:nth-child(2) a { color: #e4572e; }
+header nav#primary-navigation li:nth-child(3) a { color: #2f9e44; }
+
+main.no-pointer-events { margin-top: 0; position: relative; z-index: 5; }
+
+body { font-family: "Nunito", system-ui, -apple-system, sans-serif; }
+h1, h2, h3 { font-family: "Fredoka", system-ui, sans-serif; letter-spacing: 0; }
+header nav#primary-navigation a {
+  font-family: "Fredoka", system-ui, sans-serif;
+  font-weight: 600;
+  font-size: 1.4rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.textBox {
+  background-color: #fdf6e9;
+  border: 3px solid #2550e0;
+  border-radius: 26px;
+  box-shadow: 8px 8px 0 rgba(37, 80, 224, 0.15);
+}
+.textBox h1, .textBox h2, .textBox h3 {
+  background: none;
+  -webkit-text-fill-color: #2550e0;
+  color: #2550e0;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+.textBox p, .textBox li { color: #263046; }
+
+.content { background: transparent; border: none; outline: none; }
