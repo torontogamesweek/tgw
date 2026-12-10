@@ -122,14 +122,15 @@
 
   <body>
     <header>
-      <div id="logo-wrapper">
-        <img src="images/2027/logo/logo.png" alt="Toronto Games Week" id="logo" />
-      </div>
-
+      <button id="nav-toggle" aria-expanded="false" aria-controls="primary-navigation" class="nav-toggle-button">
+        <span class="sr-only">Menu</span>
+        <span class="icon"></span>
+      </button>
       <nav id="primary-navigation" aria-label="Main navigation">
         <ul>
           <li><a href="index.html">Home</a></li>
           <li><a href="about.html">About</a></li>
+          <!-- <li><a href="schedule.html">Schedule</a></li> -->
           <li><a href="get-involved.html">Get Involved</a></li>
         </ul>
       </nav>
@@ -137,6 +138,9 @@
 
     <div class="world" id="world">
       <img class="world-art" src="images/2027/keyart/keyart-bg.png" alt="Toronto Games Week 2027" />
+      <div id="logo-wrapper">
+        <img src="images/2027/logo/logo.png" alt="Toronto Games Week" id="logo" />
+      </div>
       <div class="parade-stage" id="paradeStage"></div>
     </div>
 
@@ -576,10 +580,7 @@
         </div>
 
         <div class="footer-credit">
-          <p>
-            site by
-            <a href="http://marieflanagan.com/" target="_blank">Marie LeBlanc Flanagan</a>
-          </p>
+          <a href="http://marieflanagan.com/" target="_blank">site by <span class="credit-name">Marie LeBlanc Flanagan</span></a>
         </div>
       </div>
     </main>
@@ -598,59 +599,86 @@
       }
 
       function setupSponsors() {
-        const slots = document.querySelectorAll(".logo-slot");
+        const container = document.querySelector(".logo-container");
         const sourceLinks = [...document.querySelectorAll(".logo-source a")];
+        if (!container) return;
 
-        // Extract data but don't keep the images in DOM
         const logoData = sourceLinks.map((a) => ({
           href: a.href,
           src: a.querySelector("img").getAttribute("src"),
           alt: a.querySelector("img").getAttribute("alt"),
         }));
 
-        // Remove the source div entirely so browsers don't preload images
         const sourceDiv = document.querySelector(".logo-source");
         if (sourceDiv) sourceDiv.remove();
 
-        function getVisibleCount() {
-          return window.innerWidth <= 768 ? 3 : 6;
+        const visibleCount = () => (window.innerWidth <= 768 ? 3 : 6);
+
+        function setFace(face, d) {
+          face.href = d.href;
+          let img = face.querySelector("img");
+          if (!img) {
+            img = document.createElement("img");
+            img.className = "logo logo-big";
+            img.loading = "lazy";
+            face.appendChild(img);
+          }
+          img.src = d.src;
+          img.alt = d.alt;
         }
 
-        function updateLogos() {
-          const visibleCount = getVisibleCount();
-          const selected = [...logoData].sort(() => Math.random() - 0.5).slice(0, visibleCount);
+        let order = [];
+        let ptr = 0;
+        function reorder() {
+          const start = Math.floor(Math.random() * logoData.length);
+          order = [...logoData.slice(start), ...logoData.slice(0, start)];
+          ptr = 0;
+        }
+        function nextLogo() {
+          if (ptr >= order.length) reorder();
+          return order[ptr++];
+        }
 
-          slots.forEach((slot) => {
-            const currentLogo = slot.querySelector("img");
-            if (currentLogo) currentLogo.classList.remove("visible");
+        let tiles = [];
+        function build() {
+          container.innerHTML = "";
+          tiles = [];
+          reorder();
+          const n = visibleCount();
+          for (let i = 0; i < n; i++) {
+            const slot = document.createElement("div");
+            slot.className = "logo-slot";
+            const flipper = document.createElement("div");
+            flipper.className = "flipper";
+            const front = document.createElement("a");
+            front.className = "face face-front";
+            front.target = "_blank";
+            const back = document.createElement("a");
+            back.className = "face face-back";
+            back.target = "_blank";
+            setFace(front, nextLogo());
+            flipper.appendChild(front);
+            flipper.appendChild(back);
+            slot.appendChild(flipper);
+            container.appendChild(slot);
+            tiles.push({ flipper, front, back, deg: 0 });
+          }
+        }
+
+        function flipAll() {
+          if (!tiles.length) return;
+          tiles.forEach((t) => {
+            const nextDeg = t.deg + 180;
+            const backWillShow = nextDeg % 360 === 180;
+            setFace(backWillShow ? t.back : t.front, nextLogo());
+            t.deg = nextDeg;
+            t.flipper.style.transform = `rotateX(${t.deg}deg)`;
           });
-
-          setTimeout(() => {
-            slots.forEach((slot, i) => {
-              slot.innerHTML = "";
-              if (selected[i]) {
-                const a = document.createElement("a");
-                a.href = selected[i].href;
-                a.target = "_blank";
-                const img = document.createElement("img");
-                img.src = selected[i].src;
-                img.alt = selected[i].alt;
-                img.className = "logo logo-big";
-                img.loading = "lazy";
-                a.appendChild(img);
-                slot.appendChild(a);
-                requestAnimationFrame(() => img.classList.add("visible"));
-              }
-            });
-          }, 1200);
         }
 
-        updateLogos();
-        setInterval(updateLogos, 6000);
-        window.addEventListener(
-          "resize",
-          debounce(() => updateLogos(), 250),
-        );
+        build();
+        setInterval(flipAll, 3400);
+        window.addEventListener("resize", debounce(build, 250));
       }
 
       document.addEventListener("DOMContentLoaded", setupSponsors);
