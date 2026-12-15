@@ -634,11 +634,11 @@
     s.style.setProperty("--sway", swayDir * (22 + Math.random() * 26) + "px");
     s.style.setProperty("--drift", -swayDir * (6 + Math.random() * 14) + "px");
     s.style.setProperty("--dur", 2.2 + Math.random() * 1.6 + "s");
-    stage.appendChild(s);
+    (frontStage || stage).appendChild(s);
     s.addEventListener("animationend", () => s.remove());
   }
 
-  function spawnFootstep(nx, ny) {
+  function spawnFootstep(nx, ny, layer) {
     const f = document.createElement("div");
     f.className = "footstep";
     const sz = 10 + Math.random() * 7;
@@ -648,7 +648,7 @@
     f.style.height = sz * 0.5 + "px";
     f.style.setProperty("--fdrift", (Math.random() - 0.5) * 16 + "px");
     f.style.setProperty("--fdur", 0.34 + Math.random() * 0.2 + "s");
-    stage.appendChild(f);
+    (layer || stage).appendChild(f);
     f.addEventListener("animationend", () => f.remove());
   }
 
@@ -867,7 +867,7 @@
       const grow = Math.min(1, ch.pos / 0.07);
       const stepFloor = Math.floor(localCycle);
       if (grow > 0.9 && ch.lastStepFloor !== undefined && stepFloor !== ch.lastStepFloor) {
-        spawnFootstep(nx, ny - sizeAt(ny) * 0.12);
+        spawnFootstep(nx, ny - sizeAt(ny) * 0.12, ch.el.parentNode);
         playCharStep(ch);
       }
       ch.lastStepFloor = stepFloor;

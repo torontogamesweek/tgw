@@ -5,38 +5,30 @@
   width: 100%;
   height: auto;
   user-select: none;
+  -webkit-user-select: none;
   -webkit-user-drag: none;
 }
 .world .sky { z-index: 0; }
 .world .sky-frame { visibility: hidden; }
 .world .sky-frame.on { visibility: visible; }
 .world .ground { z-index: 2; }
-.world .pond { z-index: 2; left: 37.7%; top: 67.5%; width: 32.52%; transform-origin: 50% 50%; animation: pond-breathe 3.5s ease-in-out infinite alternate; }
-.world .date { z-index: 2; left: 38.7%; top: 69.14%; width: 21.64%; }
-.world .rock { z-index: 4; }
-.world .rock-left { left: -10%; top: 19.7%; width: 29.29%; }
-.world .rock-right { left: 77%; top: 17.5%; width: 33.01%; }
-.world .plants { z-index: 5; }
+.world .plants { z-index: 4; }
 .parade-stage { z-index: 3; }
 .parade-stage.parade-front { z-index: 7; pointer-events: none; }
 
-@keyframes pond-breathe {
-  from { transform: scale(1, 1); }
-  to { transform: scale(1.012, 1.03); }
-}
-
-.world { --logo-w: clamp(224px, 32vw, 700px); --logo-top: clamp(4.75rem, 4.5vw, 5rem); --head: 0.2077; }
-#logo-wrapper { top: var(--logo-top); z-index: 6; display: flex; flex-direction: column; align-items: center; }
-.header-text { width: calc(var(--logo-w) * 0.7); margin-bottom: -2%; }
+.world { overflow: hidden; --logo-w: 40vw; --logo-top: 5.5vw; --head: 0.1397; }
+#logo-wrapper { user-select: none; -webkit-user-select: none; top: var(--logo-top); z-index: 2; display: flex; flex-direction: column; align-items: center; }
+.header-text { width: calc(var(--logo-w) * 0.78); margin-bottom: -11.4%; }
 .logo-stack { width: var(--logo-w); }
 .world .logo-arm { z-index: 1; left: calc(50% + var(--logo-w) * -0.2066); top: calc(var(--logo-top) + var(--logo-w) * var(--head)); width: calc(var(--logo-w) * 0.4016); }
+#logo-wrapper img { -webkit-user-drag: none; }
 #logo { width: 100%; height: auto; margin-top: 20.57%; }
 
-@media (max-width: 640px) {
-  .world { --logo-w: clamp(182px, 51vw, 257px); --logo-top: 1.25rem; --head: 0; }
+@media (max-width: 1150px) {
+  .world { --head: 0; --logo-top: 6vw; }
   .header-text { display: none; }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .world .pond { animation: none; }
+@media (max-width: 640px) {
+  .world { --logo-w: 51vw; --logo-top: 5vw; }
 }
