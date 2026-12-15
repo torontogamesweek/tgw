@@ -4,7 +4,7 @@
   const stage = document.getElementById("paradeStage");
   if (!stage) return;
 
-  const PATH = [
+  const PATH = window.PARADE_PATH || [
     [0.142, 0.782], [0.340, 0.792], [0.457, 0.890], [0.657, 0.869], [0.721, 0.828],
     [0.749, 0.777], [0.721, 0.642], [0.355, 0.629], [0.348, 0.495], [0.988, 0.460],
     [0.996, 0.428], [0.830, 0.421], [0.775, 0.375], [0.458, 0.371], [0.604, 0.357],
@@ -486,7 +486,27 @@
     }
     return best;
   }
-  stage.addEventListener("pointerdown", (e) => {
+  const FRONT_X = window.PARADE_FRONT_X;
+  let frontStage = null, frontFrom = 0, frontTo = 0;
+  if (FRONT_X && worldEl) {
+    frontStage = document.createElement("div");
+    frontStage.className = "parade-stage parade-front";
+    worldEl.appendChild(frontStage);
+    const firstPast = (x) => { for (let p = 0; p <= 1; p += 0.001) if (atArc(p)[0] > x) return p; return 1; };
+    frontFrom = firstPast(FRONT_X[0]);
+    frontTo = firstPast(FRONT_X[1]);
+  }
+  function pickLayer(ch) {
+    if (!frontStage) return;
+    let front;
+    if (ch.state === "dragging" || ch.state === "flung" || ch.state === "returning") front = true;
+    else if (ch.state === "marching") front = ch.pos >= frontFrom && ch.pos < frontTo;
+    else return;
+    const want = front ? frontStage : stage;
+    if (ch.el.parentNode !== want) want.appendChild(ch.el);
+  }
+
+  function onStageDown(e) {
     if (e.target === caveBtn) return;
     if (drag) return;   // already dragging one, ignore new grabs
     const n = stageToN(e.clientX, e.clientY);
@@ -495,7 +515,9 @@
     if (!ch) return;
     e.preventDefault();
     drag = { ch, startX: e.clientX, startY: e.clientY };
-  });
+  }
+  stage.addEventListener("pointerdown", onStageDown);
+  if (frontStage) frontStage.addEventListener("pointerdown", onStageDown);
   window.addEventListener("pointermove", (e) => {
     if (!drag) return;
     const n = stageToN(e.clientX, e.clientY);
@@ -527,8 +549,9 @@
   window.addEventListener("pointerup", endDrag);
   window.addEventListener("pointercancel", endDrag);
 
-  const LOGO_SRC = "images/2027/logo/logo.png";
-  const LOGO_WOW = "images/2027/logo/logo-wow.png";
+  const LOGO_SRC = logoEl ? logoEl.getAttribute("src") : "";
+  const LOGO_WOW = (logoEl && logoEl.dataset.wow) || "images/2027/logo/logo-wow.png";
+  const HAND_Y = logoEl && logoEl.dataset.handY ? Number(logoEl.dataset.handY) : null;
   const wowPreload = new Image();
   wowPreload.src = LOGO_WOW;
   let logoWowShown = false;
@@ -544,7 +567,7 @@
     const wr = worldEl.getBoundingClientRect();
     if (!wr.width || !wr.height) return [0.5, 0.1];
     const hx = lr.left + lr.width / 2;
-    const hy = lr.top + lr.height * 0.42;
+    const hy = lr.top + lr.height * (HAND_Y ?? 0.42);
     return [(hx - wr.left) / wr.width, (hy - wr.top) / wr.height];
   }
 
@@ -554,7 +577,7 @@
   function handPx() {
     if (!logoEl) return [window.innerWidth / 2, 80];
     const lr = logoEl.getBoundingClientRect();
-    return [lr.left + lr.width / 2, lr.top + lr.height * 0.52];
+    return [lr.left + lr.width / 2, lr.top + lr.height * (HAND_Y ?? 0.52)];
   }
   function toPx(nx, ny) {
     const wr = worldEl.getBoundingClientRect();
@@ -744,6 +767,7 @@
 
     for (const ch of characters) {
       if (ch.state === "waiting") continue;
+      pickLayer(ch);
 
       if (ch.state === "jump") {
         const p = (now - ch.jumpStart) / JUMP_DUR;
