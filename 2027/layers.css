@@ -1,3 +1,6 @@
+@font-face { font-family: "Alegreya"; src: url("../fonts/AlegreyaSansSC-Regular.woff2") format("woff2"); }
+@font-face { font-family: "Alegreya Sans SC"; src: url("../fonts/AlegreyaSansSC-Regular.woff2") format("woff2"); font-weight: 400; font-style: normal; }
+
 .world .layer {
   position: absolute;
   left: 0;

@@ -415,7 +415,7 @@
   const SPEED = 0.00006;
   const SPRITES = [];
   for (const [g, n] of [["CI", 13], ["MULTI", 5], ["SQ", 9], ["TR", 10]])
-    for (let k = 1; k <= n; k++) SPRITES.push(`CH_${g}_${String(k).padStart(2, "0")}.png`);
+    for (let k = 1; k <= n; k++) SPRITES.push(`CH_${g}_${String(k).padStart(2, "0")}.webp`);
   for (let k = SPRITES.length - 1; k > 0; k--) { const j = (Math.random() * (k + 1)) | 0; const t = SPRITES[k]; SPRITES[k] = SPRITES[j]; SPRITES[j] = t; }
   const POOL = SPRITES.length * 2;   // reuse sprites so there's always a crowd
   const BEAT = 250;
