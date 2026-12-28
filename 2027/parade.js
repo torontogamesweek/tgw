@@ -554,13 +554,17 @@
   const HAND_Y = logoEl && logoEl.dataset.handY ? Number(logoEl.dataset.handY) : null;
   const wowPreload = new Image();
   wowPreload.src = LOGO_WOW;
-  let logoWowShown = false;
+  const FACES = logoEl && logoEl.dataset.faces ? logoEl.dataset.faces.split(",") : [];
+  FACES.forEach((src) => { new Image().src = src; });
+  const FACE_DUR = 900;
+  let faceIdx = -1;
+  let logoShown = LOGO_SRC;
   let logoBoinkAt = -9999;
   let logoBoinkStrength = 0;
   let logoHue = 130;
   let logoHueIdx = 0;
   const LOGO_HUES = [60, 110, 85, 130, 45];
-  function boinkLogo() { logoBoinkAt = performance.now(); logoHue = LOGO_HUES[logoHueIdx % LOGO_HUES.length]; logoHueIdx++; }
+  function boinkLogo() { logoBoinkAt = performance.now(); logoHue = LOGO_HUES[logoHueIdx % LOGO_HUES.length]; logoHueIdx++; faceIdx++; }
   function handPos() {
     if (!logoEl || !worldEl) return [0.5, 0.1];
     const lr = logoEl.getBoundingClientRect();
@@ -616,21 +620,26 @@
     }
   }
 
+  const STARS = window.PARADE_STARS;
+  const CALM = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   let nextSparkle = performance.now() + 800;
   function spawnCaveSparkle() {
     const cave = atArc(0);
-    const s = document.createElement("div");
-    s.className = "cave-sparkle";
-    const sz = 3 + Math.random() * 6;
+    const s = document.createElement(STARS ? "img" : "div");
+    s.className = STARS ? "cave-sparkle cave-star" : "cave-sparkle";
+    if (STARS) { s.src = STARS[(Math.random() * STARS.length) | 0]; s.alt = ""; }
+    const sz = STARS ? worldEl.offsetWidth * (0.01 + Math.random() * 0.012) : 3 + Math.random() * 6;
     const tints = ["#f5e04a", "#f7d93a", "#f2e676", "#ecd22e"];
-    s.style.background = tints[(Math.random() * tints.length) | 0];
-    s.style.opacity = 0.45 + Math.random() * 0.5;
+    if (!STARS) {
+      s.style.background = tints[(Math.random() * tints.length) | 0];
+      s.style.opacity = 0.45 + Math.random() * 0.5;
+    }
     s.style.left = (cave[0] + (Math.random() * 0.05 - 0.035)) * 100 + "%";
     s.style.top = (cave[1] - 0.022 + (Math.random() - 0.5) * 0.012) * 100 + "%";
     s.style.width = sz + "px";
-    s.style.height = sz + "px";
+    s.style.height = STARS ? "auto" : sz + "px";
     const swayDir = Math.random() < 0.5 ? 1 : -1;
-    s.style.setProperty("--rise", 32 + Math.random() * 45 + "px");
+    s.style.setProperty("--rise", (32 + Math.random() * 45) * (STARS ? 2 : 1) + "px");
     s.style.setProperty("--sway", swayDir * (22 + Math.random() * 26) + "px");
     s.style.setProperty("--drift", -swayDir * (6 + Math.random() * 14) + "px");
     s.style.setProperty("--dur", 2.2 + Math.random() * 1.6 + "s");
@@ -739,7 +748,9 @@
 
     if (logoEl) {
       const celebrating = now < celebrateUntil;
-      if (celebrating !== logoWowShown) { logoWowShown = celebrating; logoEl.src = celebrating ? LOGO_WOW : LOGO_SRC; }
+      let want = celebrating ? LOGO_WOW : LOGO_SRC;
+      if (!celebrating && faceIdx >= 0 && FACES.length && now - logoBoinkAt < FACE_DUR) want = FACES[faceIdx % FACES.length];
+      if (want !== logoShown) { logoShown = want; logoEl.src = want; }
       const b = now - logoBoinkAt;
       const str = logoBoinkStrength;
       const pop = b >= 0 && b < 320 ? Math.sin((b / 320) * Math.PI) : 0;
@@ -757,7 +768,7 @@
 
     if (now >= nextSparkle) {
       spawnCaveSparkle();
-      nextSparkle = now + 3800 + Math.random() * 4200;
+      nextSparkle = now + (STARS && !CALM ? 450 + Math.random() * 600 : 3800 + Math.random() * 4200);
     }
 
     if (characters.some((c) => c.state === "marching")) {

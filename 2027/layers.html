@@ -20,22 +20,22 @@
     <meta name="description" content="Celebrating games in Toronto, Canada" />
 
     <!-- Open Graph Tags -->
-    <meta property="og:title" content="Toronto Games Week — June 11–17, 2026" />
-    <meta property="og:description" content="A week-long celebration of playful arts and games culture in Toronto, Canada. June 11–17, 2026." />
-    <meta property="og:image" content="https://torontogamesweek.com/images/2026/tgw-poster-social-aspect-ratio.png" />
+    <meta property="og:title" content="Toronto Games Week — June 11–17, 2027" />
+    <meta property="og:description" content="A week-long celebration of playful arts and games culture in Toronto, Canada. June 11–17, 2027." />
+    <meta property="og:image" content="https://torontogamesweek.com/images/2027/tgw27-social.jpg" />
     <meta property="og:url" content="https://torontogamesweek.com" />
     <meta property="og:type" content="website" />
 
     <!-- Twitter Tags -->
-    <meta name="twitter:title" content="Toronto Games Week — June 11–17, 2026" />
-    <meta name="twitter:description" content="A week-long celebration of playful arts and games culture in Toronto, Canada. June 11–17, 2026." />
-    <meta name="twitter:image" content="https://torontogamesweek.com/images/2026/tgw-poster-social-aspect-ratio.png" id="indexImage" />
+    <meta name="twitter:title" content="Toronto Games Week — June 11–17, 2027" />
+    <meta name="twitter:description" content="A week-long celebration of playful arts and games culture in Toronto, Canada. June 11–17, 2027." />
+    <meta name="twitter:image" content="https://torontogamesweek.com/images/2027/tgw27-social.jpg" id="indexImage" />
     <meta name="twitter:card" content="summary_large_image" />
 
     <!-- Image Specifications -->
     <meta
       property="og:image:alt"
-      content="Poster for TGW - an illustration with many hand-illustrated tiny characters, creatures, and balls bouncing around " />
+      content="Toronto Games Week 2027 art: a big yellow hand behind the logo, with tiny characters parading over a hill" />
 
     <link rel="icon" type="image/png" href="/images/2026/favicon/favicon-96x96.png" sizes="96x96" />
     <link rel="icon" type="image/svg+xml" href="/images/2026/favicon/favicon.svg" />
@@ -138,20 +138,22 @@
     </header>
 
     <div class="world" id="world">
-      <img class="world-art sky" src="images/2027/layers/sky1.webp" alt="Toronto Games Week, June 10 to 16, 2027" />
+      <img class="world-art sky" src="images/2027/layers/sky1.webp" alt="Toronto Games Week, June 11 to 17, 2027" />
       <img class="layer sky sky-frame on" src="images/2027/layers/sky1.webp" alt="" />
       <img class="layer sky sky-frame" src="images/2027/layers/sky2.webp" alt="" />
       <img class="layer sky sky-frame" src="images/2027/layers/sky3.webp" alt="" />
       <img class="layer ground" src="images/2027/layers/ground.webp" alt="" />
+      <img class="layer hill-paraders" src="images/2027/layers/hill-paraders.webp" alt="" />
       <img class="layer logo-arm" src="images/2027/layers/arm.webp" alt="" />
       <div id="logo-wrapper">
         <img class="header-text" src="images/2027/layers/header-text.webp" alt="A celebration of playful arts and culture" />
         <div class="logo-stack">
-          <img src="images/2027/layers/logo.webp" data-wow="images/2027/layers/logo-wow.webp" data-hand-y="0.3" alt="Toronto Games Week" id="logo" />
+          <img src="images/2027/layers/logo.webp" data-wow="images/2027/layers/logo-wow.webp" data-faces="images/2027/layers/logo-face2.webp,images/2027/layers/logo-face3.webp,images/2027/layers/logo-face4.webp" data-hand-y="0.3" alt="Toronto Games Week" id="logo" />
         </div>
       </div>
       <div class="parade-stage" id="paradeStage"></div>
       <img class="layer plants" src="images/2027/layers/plants.webp" alt="" />
+      <img class="layer trees" src="images/2027/layers/trees.webp" alt="" />
     </div>
 
     <main class="no-pointer-events">
@@ -757,9 +759,11 @@
       window.PARADE_PATH = [
         [0.119, 0.769], [0.330, 0.779], [0.454, 0.883], [0.667, 0.861], [0.735, 0.818],
         [0.765, 0.764], [0.735, 0.620], [0.346, 0.607], [0.338, 0.464], [1.070, 0.440],
-        [1.070, 0.338], [0.792, 0.337], [0.600, 0.333], [0.500, 0.326],
+        [1.070, 0.338], [0.792, 0.337], [0.500, 0.332], [0.560, 0.315], [0.605, 0.290],
+        [0.570, 0.262], [0.490, 0.248],
       ];
       window.PARADE_FRONT_X = [0, 1.05];
+      window.PARADE_STARS = ["star1", "star2", "star3", "sparkle1", "sparkle2", "sparkle3"].map((n) => `images/2027/layers/${n}.webp`);
       (function () {
         if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
         const frames = document.querySelectorAll(".sky-frame");
