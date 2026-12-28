@@ -555,7 +555,7 @@
   const wowPreload = new Image();
   wowPreload.src = LOGO_WOW;
   const FACES = logoEl && logoEl.dataset.faces ? logoEl.dataset.faces.split(",") : [];
-  FACES.forEach((src) => { new Image().src = src; });
+  window.addEventListener("load", () => FACES.forEach((src) => { new Image().src = src; }));
   const FACE_DUR = 900;
   let faceIdx = -1;
   let logoShown = LOGO_SRC;

@@ -48,3 +48,7 @@
 @media (prefers-reduced-motion: reduce) {
   .sound-toggle.muted { animation: none; }
 }
+
+@media (max-width: 799px) {
+  body { background-image: url(../images/2027/layers/mobile-bg.webp); }
+}
