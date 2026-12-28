@@ -411,8 +411,10 @@
     voice(lead, t + 0.03, prof.dur, Object.assign({}, prof.opt, { gain: prof.opt.gain * 1.2, pan: 0.05 }));
   }
 
-  const EMERGE_GAP = 6000;
-  const SPEED = 0.00006;
+  const CROWD = window.PARADE_CROWD;
+  const BALLOONS = window.PARADE_BALLOONS;
+  const EMERGE_GAP = CROWD ? CROWD.gap : 6000;
+  const SPEED = CROWD ? CROWD.speed : 0.00006;
   const SPRITES = [];
   for (const [g, n] of [["CI", 13], ["MULTI", 5], ["SQ", 9], ["TR", 10]])
     for (let k = 1; k <= n; k++) SPRITES.push(`CH_${g}_${String(k).padStart(2, "0")}.webp`);
@@ -495,6 +497,35 @@
     const firstPast = (x) => { for (let p = 0; p <= 1; p += 0.001) if (atArc(p)[0] > x) return p; return 1; };
     frontFrom = firstPast(FRONT_X[0]);
     frontTo = firstPast(FRONT_X[1]);
+  }
+  function giveBalloon(ch) {
+    const b = document.createElement("div");
+    b.className = "balloon";
+    b.innerHTML = `<img src="${BALLOONS[(ch.i / 3) % BALLOONS.length | 0]}" alt="" /><svg viewBox="0 0 100 150"><path d="M50 0 C 72 45, 30 90, 50 150" fill="none" stroke="#fdf6e9" stroke-width="6" stroke-linecap="round"/></svg>`;
+    ch.balloon = b;
+  }
+  function holdBalloon(ch, nx, ny, size, now) {
+    if (!BALLOONS || ch.i % 3) return;
+    if (!ch.balloon) giveBalloon(ch);
+    const b = ch.balloon;
+    if (b.parentNode !== ch.el.parentNode) ch.el.parentNode.appendChild(b);
+    const wide = size * ch.corr;
+    const tall = ch.el.naturalWidth ? (wide * ch.el.naturalHeight) / ch.el.naturalWidth : wide;
+    b.style.width = size * 0.42 * 100 + "%";
+    b.style.left = (nx - ch.face * wide * 0.24) * 100 + "%";
+    b.style.top = (ny - tall * 0.34) * 100 + "%";
+    b.style.zIndex = String(ch.zSeq - 1);
+    b.style.transform = `translate(-50%, -100%) rotate(${Math.sin(now * 0.0016 + ch.i) * 7}deg)`;
+  }
+  function dropBalloon(ch) {
+    const b = ch.balloon;
+    if (!b) return;
+    ch.balloon = null;
+    b.classList.add("away");
+    b.getBoundingClientRect();
+    b.style.top = "-5%";
+    b.style.transform = "translate(60%, -100%) rotate(12deg)";
+    setTimeout(() => b.remove(), 5200);
   }
   function pickLayer(ch) {
     if (!frontStage) return;
@@ -739,6 +770,14 @@
     return MIN + (MAX - MIN) * Math.max(0, (ny - HORIZON) / (SHRINK - HORIZON));
   }
 
+  if (CROWD) {
+    for (let k = 0; k < CROWD.start; k++) {
+      const w = characters[releaseIdx];
+      releaseOne();
+      w.pos = 0.9 - (k / CROWD.start) * 0.82 + (Math.random() - 0.5) * 0.04;
+    }
+  }
+
   const POOF_DUR = 300;
   const JUMP_DUR = 520;
 
@@ -814,6 +853,7 @@
         if (!drag || drag.ch !== ch) { sendReturning(ch); continue; }   // lost its pointer, send it home
         const [dx, dy] = ch.dragPos || [0.2, 0.5];
         place(ch.el, dx, dy, sizeAt(0.6) * 1.1 * ch.corr, 0, 100000, 0);
+        holdBalloon(ch, dx, dy, sizeAt(0.6) * 1.1, now);
         ch.el.style.filter = "grayscale(0.82)";
         continue;
       }
@@ -847,6 +887,7 @@
         const ry = ch.returnFrom[1] + (tgt[1] - ch.returnFrom[1]) * rt;
         ch.curPos = [rx, ry];
         place(ch.el, rx, ry, sizeAt(ry) * ch.corr, 0, ch.zSeq, 0);
+        holdBalloon(ch, rx, ry, sizeAt(ry), now);
         const g = 0.82 * (1 - rt);   // colour returns as it nears the path
         ch.el.style.filter = g > 0.02 ? "grayscale(" + g.toFixed(2) + ")" : "";
         continue;
@@ -856,6 +897,7 @@
       if (ch.pos >= 1) {
         ch.state = "jump";
         ch.jumpStart = now;
+        dropBalloon(ch);
         topLayer.appendChild(ch.el);
         const s0 = atArc(1);
         const p0 = toPx(s0[0], s0[1]);
@@ -895,6 +937,7 @@
       const sx = fsc * (r ? r.sx : 1) * (1 + 0.1 * land);
       const sy = (r ? r.sy : 1) * (1 - 0.13 * land);
       place(ch.el, nx, ny + hop - lift + ch.offY, sizeAt(ny) * (0.80 + 0.20 * grow) * ch.corr, 0, ch.zSeq, r ? r.rot : 0, sx, sy);
+      if (grow >= 1) holdBalloon(ch, nx, ny + hop + ch.offY, sizeAt(ny), now);
     }
     requestAnimationFrame(loop);
   }

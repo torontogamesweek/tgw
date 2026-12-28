@@ -1,5 +1,5 @@
-@font-face { font-family: "Alegreya"; src: url("../fonts/AlegreyaSansSC-Regular.woff2") format("woff2"); }
-@font-face { font-family: "Alegreya Sans SC"; src: url("../fonts/AlegreyaSansSC-Regular.woff2") format("woff2"); font-weight: 400; font-style: normal; }
+@font-face { font-family: "Alegreya"; src: url("../fonts/AlegreyaSansSC-Regular.woff2") format("woff2"), url("../fonts/AlegreyaSansSC-Regular.ttf") format("truetype"); }
+@font-face { font-family: "Alegreya Sans SC"; src: url("../fonts/AlegreyaSansSC-Regular.woff2") format("woff2"), url("../fonts/AlegreyaSansSC-Regular.ttf") format("truetype"); font-weight: 400; font-style: normal; }
 
 .world .layer {
   position: absolute;
@@ -14,6 +14,16 @@
 .world .sky { z-index: 0; }
 .world .sky-frame { visibility: hidden; }
 .world .sky-frame.on { visibility: visible; }
+.world .twinkles { position: absolute; inset: 0; z-index: 1; }
+.twinkles img { position: absolute; height: auto; animation: twinkle 9s ease-in-out infinite; }
+@keyframes twinkle {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(0.9); opacity: 0.7; }
+}
+.balloon { position: absolute; pointer-events: none; transform-origin: 50% 100%; }
+.balloon img { display: block; width: 100%; height: auto; }
+.balloon svg { display: block; width: 100%; height: auto; margin-top: -4%; overflow: visible; }
+.balloon.away { transition: top 5s ease-in, transform 5s ease-in-out; }
 .world .ground { z-index: 2; }
 .world .plants { z-index: 4; }
 .world .hill-paraders { z-index: 2; left: 41.12%; top: 21.22%; width: 17.09%; }
@@ -41,7 +51,7 @@
   .footer-content .social-horizontal { flex-wrap: wrap; justify-content: center; }
 }
 
-.sound-toggle.muted { animation: mute-nudge 2.4s ease-in-out infinite; }
+.sound-toggle.muted { animation: mute-nudge 2.4s ease-in-out 4; }
 .sound-toggle.muted:hover { animation: none; }
 @keyframes mute-nudge {
   0%, 60%, 100% { transform: none; box-shadow: 0 0 0 0 rgba(255, 210, 30, 0.8); }
@@ -49,9 +59,47 @@
   80% { transform: scale(1.1) rotate(5deg); box-shadow: 0 0 0 14px rgba(255, 210, 30, 0); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .sound-toggle.muted { animation: none; }
+  .sound-toggle.muted, .twinkles img { animation: none; }
 }
 
 @media (max-width: 799px) {
   body { background-image: url(../images/2027/layers/mobile-bg.webp); }
+}
+.footer-content .signature {
+  display: block;
+  width: fit-content;
+  font-family: "Fredoka", system-ui, sans-serif;
+  font-weight: 500;
+  font-size: 1rem;
+  line-height: 1;
+  color: #f3dc20;
+  text-shadow: 0 1px 3px rgba(20, 50, 40, 0.55);
+  text-decoration: none;
+  opacity: 0.85;
+}
+.signature span:nth-child(1) { color: #fdf6e9; }
+.signature span:nth-child(2) { color: #ffa9b4; }
+.signature span:nth-child(3) { color: #a9cbf5; }
+.footer-content .signature:hover { opacity: 1; text-decoration: underline; }
+@media (max-width: 1099px) {
+  .footer-content .footer-credit { margin-bottom: 0; }
+  .footer-content .signature { margin: 0.9rem auto 2rem; }
+}
+@media (min-width: 1100px) {
+  .footer-content .signature { grid-column: 3; justify-self: end; margin: -2.2rem 2.5rem 1.2rem 0; }
+}
+@media (min-width: 800px) and (max-aspect-ratio: 1/1) {
+  .footer-content .signature { color: #2f9e44; text-shadow: none; opacity: 1; }
+  .signature span:nth-child(1), .signature span:nth-child(3) { color: #2550e0; }
+  .signature span:nth-child(2) { color: #e4572e; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .flipper { transition-duration: 1s; }
+}
+main.no-pointer-events .footer-content,
+main.no-pointer-events .footer-credit,
+main.no-pointer-events .social-horizontal { pointer-events: none; }
+main.no-pointer-events .footer-content a { pointer-events: auto; }
+@media (min-width: 800px) {
+  .subpage main.no-pointer-events { margin-top: -75vw; }
 }

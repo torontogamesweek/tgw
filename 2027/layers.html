@@ -37,11 +37,10 @@
       property="og:image:alt"
       content="Toronto Games Week 2027 art: a big yellow hand behind the logo, with tiny characters parading over a hill" />
 
-    <link rel="icon" type="image/png" href="/images/2026/favicon/favicon-96x96.png" sizes="96x96" />
-    <link rel="icon" type="image/svg+xml" href="/images/2026/favicon/favicon.svg" />
-    <link rel="shortcut icon" href="/images/2026/favicon/favicon.ico" />
-    <link rel="apple-touch-icon" sizes="180x180" href="/images/2026/favicon/apple-touch-icon.png" />
-    <link rel="manifest" href="/images/2026/favicon/site.webmanifest" />
+    <link rel="icon" type="image/png" href="/images/2027/favicon/favicon-96x96.png" sizes="96x96" />
+    <link rel="shortcut icon" href="/images/2027/favicon/favicon.ico" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/images/2027/favicon/apple-touch-icon.png" />
+    <link rel="manifest" href="/images/2027/favicon/site.webmanifest" />
   </head>
 
   <script>
@@ -129,10 +128,10 @@
       </button>
       <nav id="primary-navigation" aria-label="Main navigation">
         <ul>
-          <li><a href="index.html">Home</a></li>
-          <li><a href="about.html">About</a></li>
+          <li><a href="2027/layers.html">Home</a></li>
+          <li><a href="2027/about.html">About</a></li>
           <!-- <li><a href="schedule.html">Schedule</a></li> -->
-          <li><a href="get-involved.html">Get Involved</a></li>
+          <li><a href="2027/get-involved.html">Get Involved</a></li>
         </ul>
       </nav>
     </header>
@@ -142,6 +141,12 @@
       <img class="layer sky sky-frame on" src="images/2027/layers/sky1.webp" alt="" />
       <img class="layer sky sky-frame" src="images/2027/layers/sky2.webp" alt="" />
       <img class="layer sky sky-frame" src="images/2027/layers/sky3.webp" alt="" />
+      <div class="twinkles">
+        <img src="images/2027/layers/star2.webp" style="left: 24%; top: 5%; width: 2.6%; animation-delay: -0.0s" alt="" />
+        <img src="images/2027/layers/star1.webp" style="left: 4%; top: 16%; width: 2.4%; animation-delay: -2.3s" alt="" />
+        <img src="images/2027/layers/star2.webp" style="left: 78%; top: 14%; width: 2.8%; animation-delay: -4.6s" alt="" />
+        <img src="images/2027/layers/sparkle1.webp" style="left: 73%; top: 20%; width: 1.1%; animation-delay: -6.9s" alt="" />
+      </div>
       <img class="layer ground" fetchpriority="high" src="images/2027/layers/ground.webp" alt="" />
       <img class="layer hill-paraders" src="images/2027/layers/hill-paraders.webp" alt="" />
       <img class="layer logo-arm" src="images/2027/layers/arm.webp" alt="" />
@@ -594,6 +599,7 @@
         <div class="footer-credit">
           <a href="http://marieflanagan.com/" target="_blank">site by <span class="credit-name">Marie LeBlanc Flanagan</span></a>
         </div>
+        <a class="signature" href="https://www.saffronaurora.com/" target="_blank"><span>2027</span> poster by <span>Saffron</span> <span>Aurora</span></a>
       </div>
     </main>
 
@@ -689,7 +695,7 @@
         }
 
         build();
-        setInterval(flipAll, 3400);
+        setInterval(flipAll, 4600);
         window.addEventListener("resize", debounce(build, 250));
       }
 
@@ -763,6 +769,8 @@
         [0.570, 0.262], [0.490, 0.248],
       ];
       window.PARADE_FRONT_X = [0, 1.05];
+      window.PARADE_CROWD = { start: 10, gap: 2600, speed: 0.000036 };
+      window.PARADE_BALLOONS = ["images/2027/layers/balloon1.webp", "images/2027/layers/balloon2.webp"];
       window.PARADE_STARS = ["star1", "star2", "star3", "sparkle1", "sparkle2", "sparkle3"].map((n) => `images/2027/layers/${n}.webp`);
       (function () {
         if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
